@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITパスポート試験対策アプリ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .category-badge {
+            background: rgba(139, 92, 246, 0.2);
+            color: #c4b5fd;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .question {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 18px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .option.correct {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--success);
+            color: #34d399;
+        }
+
+        .option.incorrect {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger);
+            color: #f87171;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .explanation-box {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--primary);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .explanation-box h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .explanation-box p {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .btn-next {
+            margin-top: 25px;
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .btn-next:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 8px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-restart {
+            margin-top: 30px;
+            padding: 16px 40px;
+            background: transparent;
+            color: white;
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-restart:hover {
+            background: var(--primary);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Number circles for options */
+        .opt-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="quiz-card" id="quiz-card">
+            <!-- Quiz Screen -->
+            <div id="quiz-screen">
+                <div class="header">
+                    <span class="category-badge" id="category">ストラテジ系</span>
+                    <span class="progress" id="progress">1 / 3</span>
+                </div>
+                <h2 class="question" id="question">問題を読み込み中...</h2>
+                <div class="options" id="options">
+                    <!-- Options injected here -->
+                </div>
+                
+                <div class="explanation-box" id="explanation-box">
+                    <h3>解説</h3>
+                    <p id="explanation-text"></p>
+                </div>
+
+                <button class="btn-next" id="btn-next" onclick="nextQuestion()">次の問題へ</button>
+            </div>
+
+            <!-- Result Screen -->
+            <div class="result-screen" id="result-screen">
+                <h2>テスト完了！</h2>
+                <p style="color: var(--text-muted); margin: 15px 0 30px;">あなたのスコア</p>
+                <div class="score-circle">
+                    <span id="score-text">0/3</span>
+                </div>
+                <p id="feedback-text" style="font-size: 1.2rem; font-weight: 600;"></p>
+                <button class="btn-restart" onclick="restartQuiz()">もう一度挑戦する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                category: "ストラテジ系",
+                question: "企業の経営環境を分析する手法であり、自社の「強み」「弱み」、外部環境の「機会」「脅威」の4つのカテゴリで分析するものはどれか。",
+                options: ["SWOT分析", "ABC分析", "PPM", "バランススコアカード"],
+                answer: 0, 
+                explanation: "正解は「SWOT分析」です。<br><br>SWOTは、Strength(強み)、Weakness(弱み)、Opportunity(機会)、Threat(脅威)の頭文字をとったもので、企業の内部環境と外部環境を網羅的に分析する代表的なフレームワークです。"
+            },
+            {
+                category: "マネジメント系",
+                question: "ITサービスマネジメントのベストプラクティス（成功事例）が体系的にまとめられたガイドラインはどれか。",
+                options: ["ISO 9001", "PMBOK", "ITIL", "SLA"],
+                answer: 2, 
+                explanation: "正解は「ITIL」です。<br><br>ITIL（Information Technology Infrastructure Library）は、ITサービスを安定して提供・管理するための成功事例集です。※PMBOKはプロジェクト管理、SLAはサービスレベル合意書を指します。"
+            },
+            {
+                category: "テクノロジ系",
+                question: "悪意のある者が、実在する金融機関などを装った偽の電子メールを送信し、偽のWebサイトに誘導して暗証番号やクレジットカード番号などを盗み出す行為はどれか。",
+                options: ["DoS攻撃", "フィッシング", "SQLインジェクション", "ソーシャルエンジニアリング"],
+                answer: 1, 
+                explanation: "正解は「フィッシング」です。<br><br>フィッシング（Phishing）は、実在する企業を装ったメール等で偽サイトに誘導し、個人情報を騙し取る詐欺の手法です。"
+            },
+            {
+                category: "テクノロジ系",
+                question: "情報セキュリティの三大要素（CIA）に含まれないものはどれか。",
+                options: ["機密性 (Confidentiality)", "完全性 (Integrity)", "可用性 (Availability)", "真正性 (Authenticity)"],
+                answer: 3,
+                explanation: "正解は「真正性」です。<br><br>情報セキュリティの三大要素は、機密性（漏洩しない）、完全性（改ざんされない）、可用性（いつでも使える）の3つ（CIA）です。真正性は近年追加された追加要素の一つです。"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        const categoryEl = document.getElementById('category');
+        const progressEl = document.getElementById('progress');
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const expBox = document.getElementById('explanation-box');
+        const expText = document.getElementById('explanation-text');
+        const nextBtn = document.getElementById('btn-next');
+        
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        function loadQuestion() {
+            hasAnswered = false;
+            expBox.style.display = 'none';
+            nextBtn.style.display = 'none';
+            
+            const q = quizData[currentQuestion];
+            categoryEl.textContent = q.category;
+            progressEl.textContent = `第 ${currentQuestion + 1} 問 / 全 ${quizData.length} 問`;
+            questionEl.textContent = q.question;
+
+            optionsEl.innerHTML = '';
+            
+            const labels = ['ア', 'イ', 'ウ', 'エ'];
+
+            q.options.forEach((opt, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = `<span class="opt-num">${labels[index]}</span> ${opt}`;
+                div.onclick = () => selectOption(index, div);
+                optionsEl.appendChild(div);
+            });
+        }
+
+        function selectOption(index, element) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const q = quizData[currentQuestion];
+            const allOptions = optionsEl.children;
+
+            // すべての選択肢を無効化
+            for (let i = 0; i < allOptions.length; i++) {
+                allOptions[i].classList.add('disabled');
+            }
+
+            if (index === q.answer) {
+                element.classList.add('correct');
+                score++;
+            } else {
+                element.classList.add('incorrect');
+                // 正解の選択肢をハイライト
+                allOptions[q.answer].classList.add('correct');
+            }
+
+            // 解説を表示
+            expText.innerHTML = q.explanation;
+            expBox.style.display = 'block';
+
+            // 次へボタンを表示
+            if (currentQuestion === quizData.length - 1) {
+                nextBtn.textContent = '結果を見る';
+            }
+            nextBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+
+            document.getElementById('score-text').textContent = `${score}/${quizData.length}`;
+            
+            const feedback = document.getElementById('feedback-text');
+            const percentage = (score / quizData.length) * 100;
+            
+            if (percentage === 100) {
+                feedback.textContent = '完璧です！合格間違いなし！🎉';
+                feedback.style.color = 'var(--success)';
+            } else if (percentage >= 60) {
+                feedback.textContent = '合格圏内です！さらに精度を上げましょう👍';
+                feedback.style.color = '#fbbf24';
+            } else {
+                feedback.textContent = '解説を読んで復習し、再チャレンジしましょう💪';
+                feedback.style.color = 'var(--danger)';
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            quizScreen.style.display = 'block';
+            resultScreen.style.display = 'none';
+            loadQuestion();
+        }
+
+        // 初期化
+        loadQuestion();
+    </script>
+</body>
+</html>
